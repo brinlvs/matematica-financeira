@@ -1,0 +1,1087 @@
+import React, { useState, useMemo } from "react";
+import { ChevronRight, ChevronLeft, Check, X, BookOpen, TrendingUp, Percent, Repeat, Coins, RotateCcw } from "lucide-react";
+
+/* =========================================================================
+   DADOS DO CONTEÚDO — 5 unidades de Matemática Financeira
+   ========================================================================= */
+
+const UNITS = [
+  {
+    id: 0,
+    code: "I",
+    title: "Fundamentos",
+    icon: BookOpen,
+    accent: "#8a6d3b",
+    blurb: "Capital, juro, regimes de capitalização e fluxo de caixa.",
+    sections: [
+      {
+        heading: "Capital, juro e montante",
+        body: [
+          "O **capital** (C) é o valor disponível em uma certa data. O **juro** (J) é a remuneração paga pelo uso do capital de terceiros durante um período. O **montante** (M) é a soma do capital com o juro acumulado.",
+        ],
+        formula: "M = C + J",
+        note: "Pense no juro como o \"preço do tempo\": quem abre mão do dinheiro hoje cobra para esperar.",
+      },
+      {
+        heading: "Regimes de capitalização",
+        body: [
+          "Existem dois regimes principais. Em **juros simples**, o juro de cada período incide sempre sobre o capital inicial — o crescimento é linear (reta). Em **juros compostos**, o juro incide sobre o montante acumulado do período anterior — juros sobre juros — e o crescimento é exponencial (curva).",
+        ],
+        formula: null,
+        note: "Se duas aplicações começam iguais, a de juros compostos sempre supera a de juros simples a partir do 2º período (exceto se n=1, quando são idênticas).",
+      },
+      {
+        heading: "Fluxo de caixa",
+        body: [
+          "É a representação de entradas e saídas de uma operação ao longo do tempo, numa linha temporal. Setas para cima indicam recebimentos; para baixo, desembolsos. É a base para entender qualquer operação financeira antes de aplicar fórmulas.",
+        ],
+        formula: null,
+        note: null,
+      },
+    ],
+    quiz: [
+      {
+        q: "Em qual regime o juro incide sempre sobre o capital inicial, nunca sobre os juros já acumulados?",
+        options: ["Juros compostos", "Juros simples", "Capitalização contínua", "Taxa over"],
+        correct: 1,
+        explain: "Em juros simples, cada período gera juro calculado sobre o C original — por isso o crescimento é linear.",
+      },
+      {
+        q: "Num gráfico de montante x tempo, como aparece o juros compostos?",
+        options: ["Uma reta", "Uma curva decrescente", "Uma curva crescente (exponencial)", "Uma linha constante"],
+        correct: 2,
+        explain: "Como os juros incidem sobre juros, o crescimento acelera com o tempo — curva exponencial.",
+      },
+      {
+        q: "Numa seta para baixo no fluxo de caixa, o que ela representa?",
+        options: ["Uma entrada de dinheiro", "Uma saída de dinheiro (desembolso)", "O capital inicial sempre", "A taxa de juros"],
+        correct: 1,
+        explain: "Setas para baixo = saídas/pagamentos. Para cima = entradas/recebimentos.",
+      },
+    ],
+  },
+
+  {
+    id: 1,
+    code: "II",
+    title: "Juros Simples",
+    icon: TrendingUp,
+    accent: "#2D5A4A",
+    blurb: "Fórmulas, taxas equivalentes, juro exato x comercial, hot money.",
+    sections: [
+      {
+        heading: "Fórmula dos juros e do montante",
+        body: [
+          "O juro simples é proporcional ao capital, à taxa e ao tempo. **i** e **n** precisam estar sempre na mesma unidade de tempo.",
+        ],
+        formula: "J = C · i · n        M = C(1 + i·n)",
+        note: "Exemplo: C = R$ 2.000, i = 2% a.m., n = 5 meses → J = 2000×0,02×5 = R$200 → M = R$2.200.",
+      },
+      {
+        heading: "Taxas equivalentes (proporcionais)",
+        body: [
+          "Em juros simples, taxas equivalentes são **proporcionais**: basta multiplicar ou dividir pela razão entre os prazos.",
+        ],
+        formula: "i₁/n₁ = i₂/n₂",
+        note: "12% a.a. equivale a 1% a.m. (12/12), pois em juros simples a relação é sempre linear.",
+      },
+      {
+        heading: "Juro exato x juro comercial",
+        body: [
+          "Diferem na contagem do ano e dos dias. O **juro exato** usa o ano civil (365 ou 366 dias) com dias corridos reais. O **juro comercial** usa o ano comercial (360 dias) com meses de 30 dias.",
+        ],
+        formula: "J_exato = C·i·n/365        J_comercial = C·i·n/360",
+        note: "Como 360 < 365, o juro comercial é sempre MAIOR que o exato para o mesmo prazo e taxa.",
+      },
+      {
+        heading: "Hot money",
+        body: [
+          "Empréstimo de curtíssimo prazo (poucos dias) para cobrir necessidades imediatas de caixa de empresas. A taxa é cotada ao mês, mas aplicada pro rata dia em regime de juros simples. Incide IOF.",
+        ],
+        formula: "J = C · (i_mensal/30) · n_dias",
+        note: null,
+      },
+      {
+        heading: "Valor nominal e valor atual",
+        body: [
+          "O **valor nominal (N)** é o valor do título no vencimento. O **valor atual (A)** é esse valor trazido para uma data anterior, descontando os juros do período restante.",
+        ],
+        formula: "N = A(1 + i·n)        A = N / (1 + i·n)",
+        note: null,
+      },
+    ],
+    quiz: [
+      {
+        q: "C = R$ 3.000, i = 3% a.m., n = 4 meses. Qual o juro simples?",
+        options: ["R$ 90", "R$ 360", "R$ 300", "R$ 3.360"],
+        correct: 1,
+        explain: "J = 3000 × 0,03 × 4 = R$360. O montante seria M = 3360.",
+      },
+      {
+        q: "Qual taxa mensal é proporcional (equivalente em juros simples) a 18% a.a.?",
+        options: ["1,5% a.m.", "18% a.m.", "1,8% a.m.", "0,18% a.m."],
+        correct: 0,
+        explain: "Em juros simples basta dividir: 18%/12 = 1,5% a.m.",
+      },
+      {
+        q: "Para o mesmo capital, taxa e prazo, o juro comercial (base 360) comparado ao juro exato (base 365) é:",
+        options: ["Sempre menor", "Sempre igual", "Sempre maior", "Depende do banco"],
+        correct: 2,
+        explain: "Dividir por um número menor (360) aumenta o resultado — por isso o juro comercial é maior.",
+      },
+      {
+        q: "O hot money é caracteristicamente um empréstimo de:",
+        options: ["Longuíssimo prazo, décadas", "Curtíssimo prazo, poucos dias", "Prazo fixo de 5 anos", "Apenas para pessoa física"],
+        correct: 1,
+        explain: "Hot money cobre necessidades imediatas de caixa de empresas, por poucos dias, com taxa pro rata.",
+      },
+    ],
+  },
+
+  {
+    id: 2,
+    code: "III",
+    title: "Descontos Simples",
+    icon: Percent,
+    accent: "#A23B2E",
+    blurb: "Desconto comercial x racional, conjunto de títulos, prazo médio.",
+    sections: [
+      {
+        heading: "Desconto: a diferença entre nominal e atual",
+        body: [
+          "O desconto é a diferença entre o valor nominal (futuro) de um título e seu valor atual, quando ele é antecipado antes do vencimento.",
+        ],
+        formula: "d = N − A",
+        note: null,
+      },
+      {
+        heading: "Desconto racional (por dentro)",
+        body: [
+          "É o desconto matematicamente equivalente a aplicar juros simples sobre o valor atual — o mesmo raciocínio de juros simples, só que de trás para frente.",
+        ],
+        formula: "A = N / (1 + i·n)        d_racional = N·i·n / (1+i·n)",
+        note: null,
+      },
+      {
+        heading: "Desconto comercial ou bancário (por fora)",
+        body: [
+          "É calculado sobre o **valor nominal** (não sobre o atual) — é o mais usado na prática bancária por ser mais simples de calcular (e mais vantajoso para o banco).",
+        ],
+        formula: "d_comercial = N · i · n        A = N(1 − i·n)",
+        note: "Para a mesma taxa e prazo, o desconto comercial é sempre MAIOR que o racional, pois incide sobre N (maior que A).",
+      },
+      {
+        heading: "Relação entre taxa de desconto e taxa de juros",
+        body: [
+          "A taxa de desconto comercial (d) e a taxa de juros simples equivalente (i) não são numericamente iguais, pois usam bases diferentes (N vs A).",
+        ],
+        formula: "i = d / (1 − d·n)        d = i / (1 + i·n)",
+        note: "A taxa de desconto d é sempre MENOR que a taxa de juros i equivalente, para a mesma operação.",
+      },
+      {
+        heading: "Conjunto de títulos e prazo médio",
+        body: [
+          "Para vários títulos com vencimentos diferentes, o valor atual total é a soma dos valores atuais individuais. O prazo médio é a média dos prazos, ponderada pelos valores nominais.",
+        ],
+        formula: "n̄ = Σ(Nₖ·nₖ) / Σ Nₖ",
+        note: null,
+      },
+    ],
+    quiz: [
+      {
+        q: "Qual a principal diferença entre desconto comercial e racional?",
+        options: [
+          "O comercial incide sobre o valor atual, o racional sobre o nominal",
+          "O comercial incide sobre o valor nominal, o racional sobre o valor atual",
+          "Não há diferença, são sinônimos",
+          "O racional só existe em juros compostos",
+        ],
+        correct: 1,
+        explain: "Desconto comercial usa N (valor nominal/futuro) como base; o racional usa A (valor atual) como base.",
+      },
+      {
+        q: "Para a mesma taxa i e prazo n, o desconto comercial em relação ao racional é:",
+        options: ["Sempre menor", "Sempre igual", "Sempre maior", "Pode ser maior ou menor"],
+        correct: 2,
+        explain: "Como incide sobre N (que é maior que A), o desconto comercial é sempre maior que o racional.",
+      },
+      {
+        q: "Comparando a taxa de desconto comercial (d) com a taxa de juros simples equivalente (i) na mesma operação:",
+        options: ["d é sempre maior que i", "d é sempre igual a i", "d é sempre menor que i", "não há relação entre elas"],
+        correct: 2,
+        explain: "Como d = i/(1+in), e o denominador é maior que 1, d é sempre menor que i.",
+      },
+      {
+        q: "O prazo médio de um conjunto de títulos é calculado como:",
+        options: [
+          "Média aritmética simples dos prazos",
+          "Média dos prazos ponderada pelos valores nominais",
+          "O maior prazo entre os títulos",
+          "A soma de todos os prazos",
+        ],
+        correct: 1,
+        explain: "n̄ = Σ(Nₖ·nₖ)/ΣNₖ — pondera cada prazo pelo peso (valor nominal) do título correspondente.",
+      },
+    ],
+  },
+
+  {
+    id: 3,
+    code: "IV",
+    title: "Juros Compostos",
+    icon: Repeat,
+    accent: "#1B2A41",
+    blurb: "Montante, taxas equivalentes, CDB/RDB, taxa over, capitalização contínua.",
+    sections: [
+      {
+        heading: "Fórmula do montante",
+        body: [
+          "No regime composto, os juros incidem sobre o saldo acumulado — juros sobre juros.",
+        ],
+        formula: "M = C(1 + i)ⁿ",
+        note: "Exemplo: C=1000, i=10% a.m., n=3 → M = 1000×(1,1)³ = 1.331.",
+      },
+      {
+        heading: "Períodos não inteiros",
+        body: [
+          "Quando n não é inteiro, há duas convenções. A **exponencial** usa potência fracionária direto na fórmula. A **linear (mista)** capitaliza o período inteiro a juros compostos e a fração restante a juros simples.",
+        ],
+        formula: "Mista: M = C(1+i)ⁿ_inteiro × (1 + i·n_fração)",
+        note: "A convenção linear gera um montante ligeiramente MAIOR que a exponencial pura.",
+      },
+      {
+        heading: "Taxas equivalentes (compostas)",
+        body: [
+          "Diferente dos juros simples, aqui NÃO é proporcional — é preciso igualar os fatores de capitalização.",
+        ],
+        formula: "(1+i₁)ⁿ¹ = (1+i₂)ⁿ²        i_anual = (1+i_mensal)¹² − 1",
+        note: "Não confunda com taxa nominal/proporcional, que apenas multiplica/divide — só vale para juros simples ou taxas nominais não efetivas.",
+      },
+      {
+        heading: "CDB e RDB",
+        body: [
+          "**CDB** (Certificado de Depósito Bancário): título de renda fixa negociável — pode ser transferido a terceiros. **RDB** (Recibo de Depósito Bancário): semelhante, mas NÃO é negociável — só o titular original pode resgatar.",
+        ],
+        formula: null,
+        note: null,
+      },
+      {
+        heading: "Valor atual e nominal — compostos",
+        body: [
+          "Em juros compostos só existe o conceito de desconto racional — não há desconto comercial conceitualmente equivalente.",
+        ],
+        formula: "N = A(1+i)ⁿ        A = N / (1+i)ⁿ",
+        note: null,
+      },
+      {
+        heading: "Taxas variáveis e taxa over",
+        body: [
+          "Com taxas variáveis por período, o montante é o produto dos fatores de cada período. A **taxa over** é cotada para 30 dias, mas aplicada considerando apenas os dias úteis do período.",
+        ],
+        formula: "M = C(1+i₁)(1+i₂)···(1+iₙ)        i_efetiva = (1+i_over)^(du/30) − 1",
+        note: "du = número de dias úteis no período.",
+      },
+      {
+        heading: "Capitalização contínua",
+        body: [
+          "Quando o número de capitalizações tende ao infinito, o crescimento se torna \"instantâneo\", usando a constante de Euler (e ≈ 2,71828).",
+        ],
+        formula: "M = C · e^(i·n)",
+        note: null,
+      },
+    ],
+    quiz: [
+      {
+        q: "C = R$ 1.000, i = 10% a.m., n = 2 meses (juros compostos). Qual o montante?",
+        options: ["R$ 1.200", "R$ 1.210", "R$ 1.100", "R$ 1.331"],
+        correct: 1,
+        explain: "M = 1000×(1,1)² = 1000×1,21 = R$1.210. (R$1.331 seria para n=3 meses.)",
+      },
+      {
+        q: "Qual a taxa anual equivalente a 1% a.m. em juros compostos?",
+        options: ["12% a.a.", "(1,01)¹²−1 ≈ 12,68% a.a.", "10% a.a.", "1,01% a.a."],
+        correct: 1,
+        explain: "Em compostos não é proporcional: i_anual = (1+0,01)¹²−1 ≈ 12,68% a.a., maior que 12% por causa do efeito \"juros sobre juros\".",
+      },
+      {
+        q: "Qual a diferença essencial entre CDB e RDB?",
+        options: [
+          "CDB rende juros simples, RDB rende compostos",
+          "CDB é negociável/transferível; RDB não é",
+          "RDB tem prazo maior que CDB sempre",
+          "Não há diferença prática",
+        ],
+        correct: 1,
+        explain: "O CDB pode ser transferido a terceiros; o RDB só pode ser resgatado pelo titular original.",
+      },
+      {
+        q: "Na capitalização contínua, qual constante matemática aparece na fórmula do montante?",
+        options: ["π (pi)", "e (número de Euler)", "φ (razão áurea)", "Nenhuma constante especial"],
+        correct: 1,
+        explain: "M = C·e^(in) — o número de Euler representa o limite de capitalizações infinitamente frequentes.",
+      },
+      {
+        q: "A taxa over é uma taxa cotada para 30 dias mas aplicada considerando:",
+        options: ["Apenas os dias corridos do mês", "Apenas os dias úteis do período", "Sempre 22 dias fixos", "O ano comercial de 360 dias"],
+        correct: 1,
+        explain: "A taxa over considera dias úteis (du), não dias corridos — daí o ajuste i_efetiva = (1+i_over)^(du/30)−1.",
+      },
+    ],
+  },
+
+  {
+    id: 4,
+    code: "V",
+    title: "Taxa Real de Juros",
+    icon: Coins,
+    accent: "#C8932A",
+    blurb: "Inflação, índices de preços, taxa real (Fisher), poupança, NTN-B.",
+    sections: [
+      {
+        heading: "Índices de preços e taxa acumulada",
+        body: [
+          "Um índice de preços mede a variação de preços de uma cesta de bens ao longo do tempo. Quando a inflação varia mês a mês, a inflação acumulada é o produto dos fatores mensais — mesma lógica de juros compostos.",
+        ],
+        formula: "(1+π_acum) = (1+π₁)(1+π₂)···(1+πₙ)",
+        note: null,
+      },
+      {
+        heading: "Principais índices de preços no Brasil",
+        body: [
+          "**IPCA** (IBGE): índice oficial de inflação, usado pela meta do Banco Central. **INPC** (IBGE): focado em famílias de renda mais baixa. **IGP-M** (FGV): muito usado em contratos de aluguel. **IGP-DI** (FGV): similar ao IGP-M mas medido do 1º ao último dia do mês. **INCC** (FGV): custos da construção civil.",
+        ],
+        formula: null,
+        note: null,
+      },
+      {
+        heading: "Taxa real de juros (Fórmula de Fisher)",
+        body: [
+          "A taxa real mede o ganho de poder de compra, descontando a inflação. A relação correta é multiplicativa, não subtrativa.",
+        ],
+        formula: "(1+i_nominal) = (1+i_real)(1+π)        i_real = (1+i_nom)/(1+π) − 1",
+        note: "Erro comum: subtrair direto (i_real ≈ i_nom − π) é só uma aproximação válida para taxas pequenas. Exemplo correto: i_nom=10%, π=6% → i_real = 1,10/1,06 −1 = 3,77% (não 4%!).",
+      },
+      {
+        heading: "Taxa Referencial (TR) e caderneta de poupança",
+        body: [
+          "A TR é calculada pelo Banco Central com metodologia própria, hoje próxima de zero na maior parte do tempo. A poupança rende: se a Selic for > 8,5% a.a., rende 0,5% a.m. + TR; se a Selic for ≤ 8,5% a.a., rende 70% da Selic + TR.",
+        ],
+        formula: null,
+        note: null,
+      },
+      {
+        heading: "NTN-B Principal (Tesouro IPCA+)",
+        body: [
+          "Título público indexado ao IPCA + uma taxa prefixada. \"Principal\" significa que não paga cupons periódicos — tudo (principal + juros) é pago de uma vez no vencimento. Vendido hoje como Tesouro IPCA+ (sem cupons) no Tesouro Direto.",
+        ],
+        formula: null,
+        note: null,
+      },
+      {
+        heading: "Poder aquisitivo e unidade de referência",
+        body: [
+          "O poder aquisitivo da moeda é inversamente proporcional ao nível geral de preços. Unidades de referência (como a URV do Plano Real) foram criadas para reajustar valores monetários preservando o poder de compra em cenários de inflação alta.",
+        ],
+        formula: null,
+        note: null,
+      },
+    ],
+    quiz: [
+      {
+        q: "Taxa nominal = 10% a.a., inflação = 6% a.a. Qual a taxa real (Fisher)?",
+        options: ["4% a.a.", "16% a.a.", "≈3,77% a.a.", "6% a.a."],
+        correct: 2,
+        explain: "i_real = 1,10/1,06 − 1 ≈ 0,0377 = 3,77% a.a. — a subtração direta (4%) é apenas aproximação.",
+      },
+      {
+        q: "Qual índice é o oficial usado pelo Banco Central para a meta de inflação no Brasil?",
+        options: ["IGP-M", "INCC", "IPCA", "TR"],
+        correct: 2,
+        explain: "O IPCA, calculado pelo IBGE, é o índice oficial usado no regime de metas de inflação do Banco Central.",
+      },
+      {
+        q: "Se a Selic estiver acima de 8,5% a.a., como rende a caderneta de poupança?",
+        options: ["100% da Selic", "70% da Selic + TR", "0,5% a.m. + TR", "IPCA + 6%"],
+        correct: 2,
+        explain: "Regra atual: Selic > 8,5% a.a. → poupança rende 0,5% a.m. + TR. Se Selic ≤ 8,5%, rende 70% da Selic + TR.",
+      },
+      {
+        q: "O que significa \"Principal\" na NTN-B Principal (Tesouro IPCA+)?",
+        options: [
+          "É o título mais importante do Tesouro",
+          "Não paga cupons periódicos — tudo é pago no vencimento",
+          "Só pode ser comprado por investidores principais/institucionais",
+          "Rende apenas a taxa prefixada, sem IPCA",
+        ],
+        correct: 1,
+        explain: "Diferente da NTN-B comum (que paga cupons semestrais), a versão \"Principal\" concentra tudo no vencimento.",
+      },
+      {
+        q: "O poder aquisitivo da moeda é:",
+        options: [
+          "Diretamente proporcional ao nível de preços",
+          "Inversamente proporcional ao nível de preços",
+          "Independente da inflação",
+          "Sempre crescente ao longo do tempo",
+        ],
+        correct: 1,
+        explain: "Quanto mais os preços sobem, menos cada unidade monetária compra — relação inversa.",
+      },
+    ],
+  },
+];
+
+/* =========================================================================
+   COMPONENTES
+   ========================================================================= */
+
+function FormulaCard({ formula, accent }) {
+  if (!formula) return null;
+  return (
+    <div
+      style={{
+        border: `1.5px solid ${accent}55`,
+        background: "#FFFDF8",
+        borderRadius: 6,
+        padding: "14px 18px",
+        margin: "14px 0",
+        position: "relative",
+      }}
+    >
+      <span
+        style={{
+          position: "absolute",
+          top: -9,
+          left: 14,
+          background: "#FAF7F0",
+          padding: "0 8px",
+          fontSize: 10,
+          letterSpacing: "0.12em",
+          textTransform: "uppercase",
+          color: accent,
+          fontWeight: 700,
+          fontFamily: "'JetBrains Mono', monospace",
+        }}
+      >
+        Fórmula
+      </span>
+      <div
+        style={{
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 15,
+          color: "#1B2A41",
+          whiteSpace: "pre-wrap",
+          lineHeight: 1.7,
+          letterSpacing: "0.01em",
+        }}
+      >
+        {formula}
+      </div>
+    </div>
+  );
+}
+
+function NoteBlock({ note, accent }) {
+  if (!note) return null;
+  return (
+    <div
+      style={{
+        borderLeft: `3px solid ${accent}`,
+        paddingLeft: 12,
+        margin: "12px 0 4px",
+        fontSize: 13.5,
+        color: "#4a4538",
+        fontStyle: "italic",
+        lineHeight: 1.55,
+      }}
+    >
+      {note}
+    </div>
+  );
+}
+
+function renderBold(text) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((p, i) =>
+    p.startsWith("**") && p.endsWith("**") ? (
+      <strong key={i} style={{ color: "#1B2A41", fontWeight: 700 }}>
+        {p.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={i}>{p}</span>
+    )
+  );
+}
+
+function StudySection({ section, accent }) {
+  return (
+    <div style={{ marginBottom: 28 }}>
+      <h3
+        style={{
+          fontFamily: "'Lora', serif",
+          fontSize: 18,
+          color: "#1B2A41",
+          margin: "0 0 8px",
+          fontWeight: 600,
+        }}
+      >
+        {section.heading}
+      </h3>
+      {section.body.map((p, i) => (
+        <p
+          key={i}
+          style={{
+            fontSize: 14.5,
+            lineHeight: 1.7,
+            color: "#2b2820",
+            margin: "0 0 8px",
+          }}
+        >
+          {renderBold(p)}
+        </p>
+      ))}
+      <FormulaCard formula={section.formula} accent={accent} />
+      <NoteBlock note={section.note} accent={accent} />
+    </div>
+  );
+}
+
+function Quiz({ quiz, accent, onComplete }) {
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [score, setScore] = useState(0);
+  const [done, setDone] = useState(false);
+  const [answered, setAnswered] = useState([]);
+
+  const q = quiz[current];
+
+  function handleSelect(idx) {
+    if (selected !== null) return;
+    setSelected(idx);
+    const isCorrect = idx === q.correct;
+    if (isCorrect) setScore((s) => s + 1);
+    setAnswered((a) => [...a, isCorrect]);
+  }
+
+  function handleNext() {
+    if (current + 1 < quiz.length) {
+      setCurrent((c) => c + 1);
+      setSelected(null);
+    } else {
+      setDone(true);
+      onComplete && onComplete(score + (selected === q.correct ? 0 : 0));
+    }
+  }
+
+  function handleRestart() {
+    setCurrent(0);
+    setSelected(null);
+    setScore(0);
+    setDone(false);
+    setAnswered([]);
+  }
+
+  if (done) {
+    const pct = Math.round((score / quiz.length) * 100);
+    return (
+      <div
+        style={{
+          textAlign: "center",
+          padding: "32px 20px",
+          border: `1.5px solid ${accent}55`,
+          borderRadius: 8,
+          background: "#FFFDF8",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 42,
+            fontWeight: 700,
+            color: accent,
+            marginBottom: 4,
+          }}
+        >
+          {score}/{quiz.length}
+        </div>
+        <div style={{ fontSize: 13, color: "#6b6354", marginBottom: 18, letterSpacing: "0.04em" }}>
+          {pct}% de acerto
+        </div>
+        <p style={{ fontSize: 14, color: "#4a4538", marginBottom: 20 }}>
+          {pct === 100
+            ? "Perfeito — domínio completo desta unidade."
+            : pct >= 70
+            ? "Bom desempenho. Revise os pontos que errou antes da prova."
+            : "Vale revisar o conteúdo desta unidade com calma antes de seguir."}
+        </p>
+        <button
+          onClick={handleRestart}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            background: "transparent",
+            border: `1.5px solid ${accent}`,
+            color: accent,
+            padding: "9px 18px",
+            borderRadius: 5,
+            fontSize: 13,
+            fontWeight: 600,
+            cursor: "pointer",
+            fontFamily: "'JetBrains Mono', monospace",
+          }}
+        >
+          <RotateCcw size={14} /> Refazer quiz
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        border: `1.5px solid ${accent}55`,
+        borderRadius: 8,
+        background: "#FFFDF8",
+        padding: "22px 22px 18px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          marginBottom: 14,
+        }}
+      >
+        <span
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11,
+            letterSpacing: "0.1em",
+            textTransform: "uppercase",
+            color: accent,
+            fontWeight: 700,
+          }}
+        >
+          Pergunta {current + 1} de {quiz.length}
+        </span>
+        <span
+          style={{
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: 11,
+            color: "#9a9384",
+          }}
+        >
+          acertos: {score}
+        </span>
+      </div>
+
+      <div style={{ display: "flex", gap: 3, marginBottom: 18 }}>
+        {quiz.map((_, i) => (
+          <div
+            key={i}
+            style={{
+              height: 3,
+              flex: 1,
+              borderRadius: 2,
+              background:
+                i < current
+                  ? answered[i]
+                    ? "#2D5A4A"
+                    : "#A23B2E"
+                  : i === current
+                  ? accent
+                  : "#e8e2d4",
+            }}
+          />
+        ))}
+      </div>
+
+      <p
+        style={{
+          fontSize: 15.5,
+          fontWeight: 600,
+          color: "#1B2A41",
+          lineHeight: 1.5,
+          marginBottom: 16,
+        }}
+      >
+        {q.q}
+      </p>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {q.options.map((opt, idx) => {
+          const isSelected = selected === idx;
+          const isCorrectOpt = idx === q.correct;
+          let bg = "#fff";
+          let border = "#e0d9c8";
+          let color = "#2b2820";
+          if (selected !== null) {
+            if (isCorrectOpt) {
+              bg = "#2D5A4A12";
+              border = "#2D5A4A";
+              color = "#2D5A4A";
+            } else if (isSelected) {
+              bg = "#A23B2E12";
+              border = "#A23B2E";
+              color = "#A23B2E";
+            }
+          }
+          return (
+            <button
+              key={idx}
+              onClick={() => handleSelect(idx)}
+              disabled={selected !== null}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                textAlign: "left",
+                padding: "11px 14px",
+                borderRadius: 6,
+                border: `1.5px solid ${border}`,
+                background: bg,
+                color,
+                fontSize: 13.5,
+                cursor: selected === null ? "pointer" : "default",
+                fontFamily: "inherit",
+                transition: "all 0.15s",
+              }}
+            >
+              <span>{opt}</span>
+              {selected !== null && isCorrectOpt && <Check size={16} color="#2D5A4A" />}
+              {selected !== null && isSelected && !isCorrectOpt && <X size={16} color="#A23B2E" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {selected !== null && (
+        <div
+          style={{
+            marginTop: 16,
+            padding: "12px 14px",
+            background: "#1B2A4108",
+            borderRadius: 6,
+            fontSize: 13,
+            color: "#4a4538",
+            lineHeight: 1.6,
+          }}
+        >
+          <strong style={{ color: "#1B2A41" }}>Explicação: </strong>
+          {q.explain}
+        </div>
+      )}
+
+      {selected !== null && (
+        <button
+          onClick={handleNext}
+          style={{
+            marginTop: 16,
+            width: "100%",
+            background: accent,
+            color: "#fff",
+            border: "none",
+            padding: "11px",
+            borderRadius: 6,
+            fontSize: 13.5,
+            fontWeight: 600,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 6,
+            fontFamily: "inherit",
+          }}
+        >
+          {current + 1 < quiz.length ? "Próxima pergunta" : "Ver resultado"}
+          <ChevronRight size={15} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  const [unitIdx, setUnitIdx] = useState(0);
+  const [mode, setMode] = useState("estudo"); // estudo | quiz
+  const [unitScores, setUnitScores] = useState({});
+
+  const unit = UNITS[unitIdx];
+  const Icon = unit.icon;
+
+  const overallProgress = useMemo(() => {
+    const done = Object.keys(unitScores).length;
+    return Math.round((done / UNITS.length) * 100);
+  }, [unitScores]);
+
+  function goTo(idx) {
+    setUnitIdx(idx);
+    setMode("estudo");
+  }
+
+  return (
+    <div
+      style={{
+        fontFamily: "'Source Sans 3', -apple-system, sans-serif",
+        background: "#FAF7F0",
+        minHeight: "100%",
+        color: "#2b2820",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
+        * { box-sizing: border-box; }
+        button:focus-visible { outline: 2px solid #1B2A41; outline-offset: 2px; }
+      `}</style>
+
+      {/* HEADER */}
+      <header
+        style={{
+          borderBottom: "1.5px solid #1B2A4122",
+          padding: "20px 24px 16px",
+          background: "linear-gradient(180deg, #FFFDF8, #FAF7F0)",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <div>
+            <div
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: 10.5,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                color: "#9a9384",
+                marginBottom: 2,
+              }}
+            >
+              Caderno de estudos · Matemática Financeira
+            </div>
+            <h1
+              style={{
+                fontFamily: "'Lora', serif",
+                fontSize: 24,
+                fontWeight: 700,
+                color: "#1B2A41",
+                margin: 0,
+              }}
+            >
+              Capital &amp; Juro
+            </h1>
+          </div>
+          <div style={{ textAlign: "right" }}>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: "#9a9384" }}>
+              progresso geral
+            </div>
+            <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 18, fontWeight: 700, color: "#1B2A41" }}>
+              {overallProgress}%
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* UNIT NAV */}
+      <nav
+        style={{
+          display: "flex",
+          overflowX: "auto",
+          gap: 8,
+          padding: "14px 24px",
+          borderBottom: "1.5px solid #1B2A4115",
+        }}
+      >
+        {UNITS.map((u, idx) => {
+          const UIcon = u.icon;
+          const isActive = idx === unitIdx;
+          const isDone = unitScores[idx] !== undefined;
+          return (
+            <button
+              key={u.id}
+              onClick={() => goTo(idx)}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 7,
+                padding: "8px 14px",
+                borderRadius: 20,
+                border: `1.5px solid ${isActive ? u.accent : "#e0d9c8"}`,
+                background: isActive ? u.accent : "#fff",
+                color: isActive ? "#fff" : "#4a4538",
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: "pointer",
+                whiteSpace: "nowrap",
+                fontFamily: "inherit",
+                flexShrink: 0,
+                position: "relative",
+              }}
+            >
+              <UIcon size={14} />
+              Unidade {u.code}
+              {isDone && (
+                <span
+                  style={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: "50%",
+                    background: isActive ? "#fff" : "#2D5A4A",
+                    display: "inline-block",
+                  }}
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main style={{ flex: 1, padding: "24px", maxWidth: 720, margin: "0 auto", width: "100%" }}>
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+            <div
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 8,
+                background: `${unit.accent}15`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: unit.accent,
+              }}
+            >
+              <Icon size={20} />
+            </div>
+            <div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: unit.accent, fontWeight: 700, letterSpacing: "0.06em" }}>
+                UNIDADE {unit.code}
+              </div>
+              <h2 style={{ fontFamily: "'Lora', serif", fontSize: 22, fontWeight: 700, color: "#1B2A41", margin: 0 }}>
+                {unit.title}
+              </h2>
+            </div>
+          </div>
+          <p style={{ fontSize: 13.5, color: "#6b6354", margin: "0 0 16px", lineHeight: 1.5 }}>{unit.blurb}</p>
+
+          {/* MODE TOGGLE */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 24 }}>
+            <button
+              onClick={() => setMode("estudo")}
+              style={{
+                flex: 1,
+                padding: "10px",
+                borderRadius: 6,
+                border: `1.5px solid ${mode === "estudo" ? unit.accent : "#e0d9c8"}`,
+                background: mode === "estudo" ? `${unit.accent}10` : "#fff",
+                color: mode === "estudo" ? unit.accent : "#9a9384",
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              📖 Estudar
+            </button>
+            <button
+              onClick={() => setMode("quiz")}
+              style={{
+                flex: 1,
+                padding: "10px",
+                borderRadius: 6,
+                border: `1.5px solid ${mode === "quiz" ? unit.accent : "#e0d9c8"}`,
+                background: mode === "quiz" ? `${unit.accent}10` : "#fff",
+                color: mode === "quiz" ? unit.accent : "#9a9384",
+                fontWeight: 700,
+                fontSize: 13,
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              ✏️ Quiz ({unit.quiz.length} perguntas)
+            </button>
+          </div>
+        </div>
+
+        {mode === "estudo" ? (
+          <div>
+            {unit.sections.map((s, i) => (
+              <StudySection key={i} section={s} accent={unit.accent} />
+            ))}
+            <button
+              onClick={() => setMode("quiz")}
+              style={{
+                width: "100%",
+                marginTop: 8,
+                background: unit.accent,
+                color: "#fff",
+                border: "none",
+                padding: "13px",
+                borderRadius: 6,
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: "pointer",
+                fontFamily: "inherit",
+              }}
+            >
+              Testar conhecimento desta unidade →
+            </button>
+          </div>
+        ) : (
+          <Quiz
+            key={unitIdx}
+            quiz={unit.quiz}
+            accent={unit.accent}
+            onComplete={(score) => setUnitScores((prev) => ({ ...prev, [unitIdx]: score }))}
+          />
+        )}
+
+        {/* PREV/NEXT NAV */}
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 32, paddingTop: 18, borderTop: "1.5px solid #1B2A4115" }}>
+          <button
+            onClick={() => unitIdx > 0 && goTo(unitIdx - 1)}
+            disabled={unitIdx === 0}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 5,
+              background: "none",
+              border: "none",
+              color: unitIdx === 0 ? "#cfc8b8" : "#4a4538",
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: unitIdx === 0 ? "default" : "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            <ChevronLeft size={16} /> Unidade anterior
+          </button>
+          <button
+            onClick={() => unitIdx < UNITS.length - 1 && goTo(unitIdx + 1)}
+            disabled={unitIdx === UNITS.length - 1}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 5,
+              background: "none",
+              border: "none",
+              color: unitIdx === UNITS.length - 1 ? "#cfc8b8" : "#4a4538",
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: unitIdx === UNITS.length - 1 ? "default" : "pointer",
+              fontFamily: "inherit",
+            }}
+          >
+            Próxima unidade <ChevronRight size={16} />
+          </button>
+        </div>
+      </main>
+
+      <footer style={{ textAlign: "center", padding: "16px", fontSize: 11, color: "#b0a892", fontFamily: "'JetBrains Mono', monospace" }}>
+        5 unidades · {UNITS.reduce((acc, u) => acc + u.quiz.length, 0)} perguntas no total
+      </footer>
+    </div>
+  );
+}
